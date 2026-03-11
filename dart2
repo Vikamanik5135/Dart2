@@ -1,0 +1,315 @@
+import 'dart:collection';
+
+void main() {
+  Map<String, Map<String, String>> students = {};
+  students['s1'] = {'firstName': 'Иван', 'lastName': 'Иванов'};
+  students['s2'] = {'firstName': 'Петр', 'lastName': 'Петров'};
+  students['s3'] = {'firstName': 'Мария', 'lastName': 'Сидорова'};
+
+  Map<String, String> subjects = {};
+  subjects['math'] = 'Математика';
+  subjects['phys'] = 'Физика';
+  subjects['info'] = 'Информатика';
+
+  Map<String, Map<String, int>> grades = {};
+  grades['s1'] = {
+    'math': 5,
+    'phys': 4,
+    'info': 5
+  };
+  
+  grades['s2'] = {
+    'math': 3,
+    'phys': 3,
+    'info': 4
+  };
+  
+  grades['s3'] = {
+    'math': 5,
+    'phys': 5,
+    'info': 4
+  };
+
+
+// Разделить студентов на три категории по среднему баллу: отличники (средний ≥ 4.5), 
+//хорошисты (средний от 3.5 до 4.5), остальные — и вывести для каждой категории список имён.
+  print('РАСПРЕДЕЛЕНИЕ СТУДЕНТОВ ПО УСПЕВАЕМОСТИ');
+  print(" ");
+
+  List<String> excellentStudents = []; 
+  List<String> goodStudents = [];    
+  List<String> otherStudents = [];     
+  
+  // Проходим по всем студентам
+  grades.forEach((studentId, studentGrades) {
+    // Считаем средний балл
+    double sum = 0;
+    studentGrades.forEach((subjectId, grade) {
+      sum += grade;
+    });
+    double average = sum / studentGrades.length;
+    
+    // Получаем имя студента
+    String studentName = '${students[studentId]!['lastName']} ${students[studentId]!['firstName']}';
+    
+    // Распределяем по категориям
+    if (average >= 4.5) {
+      excellentStudents.add(studentName);
+    }else if (average >= 3.5 && average < 4.5) {
+      goodStudents.add(studentName);
+    }else {
+      otherStudents.add(studentName);
+    }
+  });
+  
+  print('Отличники');
+  if (excellentStudents.isEmpty) {
+    print('Нет отличников');
+  }else {
+    excellentStudents.forEach((name) {
+      print(name);
+    });
+  }
+
+  print(" ");
+
+  print('Хорошисты');
+  if (goodStudents.isEmpty) {
+    print('Нет хорошистов');
+  }else {
+    goodStudents.forEach((name) {
+      print(name);
+    });
+  }
+
+  print(" ");
+
+  print('Остальные');
+  if (otherStudents.isEmpty) {
+    print('Нет остальных');
+  } else {
+    otherStudents.forEach((name) {
+      print(name);
+    });
+  }
+
+  print(" ");
+  // Подсчитать и вывести, сколько раз в журнале встречается каждая оценка (2, 3, 4, 5)
+  print("Количесвто оценок:");
+  
+  Map<int, int> gradeCount = {
+    2: 0,
+    3: 0,
+    4: 0,
+    5: 0
+  };
+  grades.forEach((studentId, studentGrades) {
+    studentGrades.forEach((subjectId, grade) {
+      gradeCount[grade] = gradeCount[grade]! + 1;
+    });
+  });
+  gradeCount.forEach((grade, count) {
+    print('Оценка $grade: $count раз');
+  });
+
+  print(" ");
+
+  // Для каждого предмета вывести список студентов, получивших по нему 5.
+  print("Предметы с пятёрками:");
+  List<String> mathexcellentStudents = [];  
+  List<String> physexcellentStudents = [];  
+  List<String> infoexcellentStudents = [];  
+
+    grades.forEach((studentId, studentGrades) {
+      String studentName = '${students[studentId]!['lastName']} ${students[studentId]!['firstName']}';
+      studentGrades.forEach((subjectId, grade) {
+        if (grade == 5) {
+          if (subjectId == 'math'){
+            mathexcellentStudents.add(studentName);
+          }else if (subjectId == 'phys') {
+            physexcellentStudents.add(studentName);
+          }else if (subjectId =='info') {
+            infoexcellentStudents.add(studentName);
+          }
+        }
+      });
+    });
+  print("Математика:");
+  if (mathexcellentStudents.isEmpty) {
+    print('Нет пятёрок по этому предмету');
+  }else {
+    mathexcellentStudents.forEach((name) {
+      print(name);
+    });
+  }
+  print(" ");
+  print("Физика:");
+  if (physexcellentStudents.isEmpty) {
+    print('Нет пятёрок по этому предмету');
+  }else {
+    physexcellentStudents.forEach((name) {
+      print(name);
+    });
+  }
+  print(" ");
+  print("Информатика:");
+  if (infoexcellentStudents.isEmpty) {
+    print('Нет пятёрок по этому предмету');
+  }else {
+    infoexcellentStudents.forEach((name) {
+      print(name);
+    });
+  }
+  print(" ");
+  
+  // Вывести предметы, по которым нет ни одной двойки.
+  print("Предметы без двоек:");
+  List<String> goodSubject = [];  
+
+  subjects.forEach((subjectId, subjectName) {
+    bool hasTwo = false;
+    grades.forEach((studentId, studentGrades) {
+      if (studentGrades.containsKey(subjectId) && studentGrades[subjectId] == 2){
+        hasTwo = true;
+      }
+    });
+    if (!hasTwo) {
+      goodSubject.add(subjectId);
+    }
+  });
+  print(" "); 
+  if (goodSubject.isEmpty) {
+    print(" Нет таких предметов (везде есть 2)");
+  }else {
+    goodSubject.forEach((subjectName){
+      print(subjectName);
+    });
+  }
+  print(" ");
+
+  // Вывести предмет, по которому выставлено больше всего двоек 
+  //(и количество двоек).
+  Map<String, int> gradeCount2 = {
+    "math" : 0,
+    "phys" : 0,
+    "info" : 0
+  };
+
+    grades.forEach((studentId, studentGrades) {
+    studentGrades.forEach((subjectId, grade) {
+      if (grade == 2){
+        gradeCount2[subjectId] = gradeCount2[subjectId]! + 1;
+      }
+    });
+  });
+
+  int maxCount = 0;
+  gradeCount2.forEach((subjectId, count){
+    if (count > maxCount){
+      maxCount = count;
+    }
+  });
+
+  gradeCount2.forEach((subjectId, count){
+    if (count == maxCount) {
+      String subjectName = subjects[subjectId]!;
+      print('$subjectName: $count двоек');
+    }
+  });
+
+  if (maxCount == 0) {
+    print("Двоек вообще нет!");
+  }
+  print(" ");
+
+  // Определить студента (или студентов) с 
+  // наибольшим количеством пятёрок и вывести их имена и количество пятёрок.
+
+  Map<String, int> studentexelentCount = {
+    "s1" : 0,
+    "s2" : 0, 
+    "s3" : 0
+  };
+  grades.forEach((studentId, studentGrades) {
+  studentGrades.forEach((subjectId, grade) {
+    if (grade == 5) {
+      studentexelentCount[studentId] = studentexelentCount[studentId]! + 1;
+    }
+  });
+});
+
+// Находим максимальное количество пятерок
+  print('Студент(ы) с наибольшим количеством пятерок:');
+  int maxCount3 = 0;
+  studentexelentCount.forEach((studentId, count) {
+  if (count > maxCount3) {
+    maxCount3 = count;
+  }
+});
+
+  if (maxCount == 0) {
+    print('Ни у кого нет пятерок');
+} else {
+  studentexelentCount.forEach((studentId, count) {
+    if (count == maxCount) {
+      String studentName = '${students[studentId]!['lastName']} ${students[studentId]!['firstName']}';
+      print('$studentName: $count пятерок');
+    }
+  });
+}
+
+// Для каждого студента при необходимости вывести 
+//количество предметов, по которым оценка ниже 4, и 
+//перечень этих предметов.
+  print('Студенты с оценками ниже 4:');
+
+  grades.forEach((studentId, studentGrades) {
+  // Создаем список для предметов с оценкой ниже 4
+  List<String> lowGradeSubjects = [];
+  
+  // Проверяем каждую оценку студента
+  studentGrades.forEach((subjectId, grade) {
+    if (grade < 4) {
+      // Добавляем название предмета в список
+      lowGradeSubjects.add(subjects[subjectId]!);
+    }
+  });
+  
+  // Выводим информацию о студенте
+  String studentName = '${students[studentId]!['lastName']} ${students[studentId]!['firstName']}';
+  print('$studentName:');
+  if (lowGradeSubjects.isEmpty) {
+    print('Нет оценок ниже 4');
+  } else {
+    print('Количество предметов с оценкой ниже 4: ${lowGradeSubjects.length}');
+    print('Список предметов:');
+    lowGradeSubjects.forEach((subjectName) {
+      print(subjectName);
+    });
+  }
+  print(" "); 
+});
+
+  // Сформировать и вывести все пары «студент — предмет», 
+  //по которым стоит 5.
+  print('Все пары "студент — предмет" с оценкой 5:');
+
+  bool hasFives = false;
+
+  grades.forEach((studentId, studentGrades) {
+    String studentName = '${students[studentId]!['lastName']} ${students[studentId]!['firstName']}';
+  
+  studentGrades.forEach((subjectId, grade) {
+    if (grade == 5) {
+      hasFives = true;
+      String subjectName = subjects[subjectId]!;
+      print('$studentName — $subjectName');
+    }
+  });
+});
+
+  if (!hasFives) {
+    print('Нет ни одной пятерки');
+}
+
+}
